@@ -94,9 +94,6 @@ const JSON_SCHEMAS = {
 function buildPrompt(input: GenerateRequest): string {
   const { topic, kind, tone, studioName, section, selectedTitle, current } =
     input;
-  const creditLine = studioName
-    ? `Made with AI at ${studioName}`
-    : "Made with AI at [Studio Name]";
 
   const baseContext = [
     `Format: ${kind}`,
@@ -113,7 +110,7 @@ function buildPrompt(input: GenerateRequest): string {
 
   const rules = {
     titles: `titles: Return EXACTLY ${TITLE_COUNT} distinct YouTube titles. Every title must be under ${TITLE_MAX_LENGTH} characters (aim for 42–65 chars). Vary the angles: curiosity, mood, genre, hook, story, and punchy short. No surrounding quotes, no clickbait lies.`,
-    description: `description: Return a ready-to-paste YouTube description with a 2–3 sentence hook, a blank line, a short about paragraph describing the ${kind}, a blank line, then a credits line: "${creditLine}". Do NOT put hashtags inside the description (they have their own section).`,
+    description: `description: Return a ready-to-paste YouTube description with a 2–3 sentence hook, a blank line, then a short about paragraph describing the ${kind}. Do NOT include hashtags and do NOT invent any credits line or studio name.`,
     hashtags: `hashtags: Return EXACTLY ${HASHTAG_COUNT} distinct YouTube hashtags. Every item must start with #, contain no spaces, and mix broad genre/format terms with niche topic terms.`,
     thumbnails: `thumbnails: Return EXACTLY ${THUMBNAIL_COUNT} distinct thumbnail text overlays. Strictly 2 to 4 words each, ALL UPPERCASE, built to read instantly over a dark 16:9 image. No trailing punctuation.`,
   };
@@ -139,7 +136,7 @@ function buildPrompt(input: GenerateRequest): string {
     );
   } else if (section === "description" && current?.description) {
     lines.push(
-      "Write a fresh, differently phrased alternative to the previous description while keeping the tone, topic, and credits line.",
+      "Write a fresh, differently phrased alternative to the previous description while keeping the tone and topic.",
       ""
     );
   } else if (section === "hashtags" && current?.hashtags?.length) {
@@ -281,6 +278,16 @@ export async function POST(request: Request) {
         },
         { status: 502 }
       );
+    }
+
+    if (
+      payload.studioName &&
+      typeof validated.data.description === "string" &&
+      !validated.data.description
+        .toLowerCase()
+        .includes(payload.studioName.toLowerCase())
+    ) {
+      validated.data.description = `${validated.data.description.trimEnd()}\n\nCreated by ${payload.studioName}`;
     }
 
     return NextResponse.json({

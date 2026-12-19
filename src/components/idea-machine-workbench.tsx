@@ -141,6 +141,16 @@ function setDocumentTheme(next: "dark" | "light"): void {
   for (const listener of themeListeners) listener();
 }
 
+const noopSubscribe = () => () => {};
+
+function getShortcutLabelSnapshot(): string {
+  return /mac|iphone|ipad|ipod/i.test(navigator.userAgent) ? "⌘↵" : "Ctrl↵";
+}
+
+function getServerShortcutLabelSnapshot(): string {
+  return "Ctrl↵";
+}
+
 function createEntryId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();
@@ -260,6 +270,11 @@ export function IdeaMachineWorkbench() {
     subscribeTheme,
     readThemeSnapshot,
     getServerThemeSnapshot
+  );
+  const shortcutLabel = useSyncExternalStore(
+    noopSubscribe,
+    getShortcutLabelSnapshot,
+    getServerShortcutLabelSnapshot
   );
 
   const topicRef = useRef<HTMLTextAreaElement>(null);
@@ -713,7 +728,7 @@ export function IdeaMachineWorkbench() {
                     <>
                       <span>Generate</span>
                       <kbd className="hidden rounded border border-accent-ink/25 px-1 py-0.5 font-mono text-[10px] leading-none text-accent-ink/75 sm:inline">
-                        ⌘↵
+                        {shortcutLabel}
                       </kbd>
                     </>
                   )}
@@ -920,7 +935,7 @@ export function IdeaMachineWorkbench() {
                 meta={
                   output
                     ? `${output.description.length} chars`
-                    : "Hook · About · Credits"
+                    : "Hook · About"
                 }
                 actions={
                   <CopyButton
@@ -940,8 +955,8 @@ export function IdeaMachineWorkbench() {
                 />
               ) : !output ? (
                 <p className="text-[14px] text-faint">
-                  A ready-to-paste description with hook, context, and your
-                  studio credits line.
+                  A ready-to-paste description with hook and context. Add a
+                  studio name to append a credits line automatically.
                 </p>
               ) : (
                 <p className="max-w-[68ch] whitespace-pre-wrap text-[15px] leading-[1.68] text-ink/92">
