@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Idea Machine</title>
+<meta name="claude:search" content="Idea Machine is a small tool for a film and music studio. Type a song or film topic and get YouTube titles, a description and hashtags, each with a copy button. Dark cinematic look, single page.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f5f2;--surface:#fff;--line:#e4e1da;--text:#16150f;--muted:#6d6a60;--accent:#d9480f;--accent-t:#fff;--r:14px;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b0e;--surface:#15151b;--line:#26262f;--text:#f2f1ed;--muted:#8d8b96;--accent:#ff7a3d;--accent-t:#140a04;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0b0e;--surface:#15151b;--line:#26262f;--text:#f2f1ed;--muted:#8d8b96;--accent:#ff7a3d;--accent-t:#140a04;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 20px 80px}
+.bars{display:flex;gap:3px;align-items:flex-end;height:22px;margin-bottom:14px}
+.bars i{width:4px;background:var(--accent);border-radius:2px;animation:b 1.2s ease-in-out infinite}
+.bars i:nth-child(1){height:30%}.bars i:nth-child(2){height:80%;animation-delay:.15s}.bars i:nth-child(3){height:55%;animation-delay:.3s}.bars i:nth-child(4){height:100%;animation-delay:.45s}.bars i:nth-child(5){height:40%;animation-delay:.6s}
+@keyframes b{50%{transform:scaleY(.45)}}
+@media (prefers-reduced-motion:reduce){.bars i,.sk{animation:none}}
+h1{font-size:2rem;margin:0 0 6px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 28px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:6px}
+textarea{width:100%;min-height:76px;resize:vertical;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}
+textarea:focus,button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;align-items:flex-end}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--muted);padding:9px 16px;font:inherit;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-t);font-weight:600}
+select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit}
+.go{margin-left:auto;background:var(--accent);color:var(--accent-t);border:0;border-radius:10px;padding:11px 22px;font:inherit;font-weight:700;cursor:pointer}
+.go:disabled{opacity:.5;cursor:default}
+.ghost{background:none;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:5px 11px;font:inherit;font-size:.82rem;cursor:pointer}
+.ghost:hover{border-color:var(--accent)}
+#out{margin-top:22px;display:grid;gap:14px}
+.card h2{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 12px}
+.card h2 span{display:flex;gap:6px}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.desc{white-space:pre-wrap;margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{border:1px solid var(--line);border-radius:99px;padding:3px 12px;color:var(--accent)}
+.sk{height:14px;border-radius:6px;background:var(--line);margin:12px 0;animation:p 1.2s ease-in-out infinite}
+@keyframes p{50%{opacity:.4}}
+.err{border-color:var(--accent);margin-top:22px}
+.err p{margin:0 0 10px}
+.hint{color:var(--muted);font-size:.82rem;margin-top:30px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <h1>Idea Machine</h1>
+  <p class="sub">Drop in a song or film topic. Get titles, a description and hashtags ready to paste into YouTube.</p>
+
+  <div class="panel">
+    <label for="topic">Topic</label>
+    <textarea id="topic" placeholder="e.g. A synthwave track about driving through a flooded neon city at 3am"></textarea>
+    <div class="row">
+      <div><label>Type</label>
+        <div class="seg" id="kind"><button type="button" aria-pressed="true" data-v="song">Song</button><button type="button" aria-pressed="false" data-v="film">Film</button></div>
+      </div>
+      <div><label for="tone">Tone</label>
+        <select id="tone"><option>Cinematic</option><option>Dark</option><option>Playful</option><option>Emotional</option><option>Hype</option></select>
+      </div>
+      <button class="go" id="go" type="button">Generate</button>
+    </div>
+  </div>
+
+  <div id="out" aria-live="polite"></div>
+  <p class="hint">Built for the studio. Every result has a copy button, and each block can be regenerated on its own.</p>
+</main>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var out=$("#out"),go=$("#go"),topic=$("#topic"),tone=$("#tone");
+  var kind="song",state=null,sample=null;
+
+  $("#kind").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    kind=b.dataset.v;
+    document.querySelectorAll("#kind button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});
+  });
+
+  (async function(){try{sample=await claude.use("sample")}catch(e){sample=null}if(!sample)notice()})();
+
+  function notice(){
+    out.innerHTML="";
+    var d=document.createElement("div");d.className="panel err";
+    var p=document.createElement("p");
+    p.textContent="Open this page in claude.ai to generate. The AI call needs the Claude viewer.";
+    d.appendChild(p);out.appendChild(d);
+  }
+
+  function copy(text,btn){
+    function done(){var o=btn.textContent;btn.textContent="Copied";setTimeout(function(){btn.textContent=o},1200)}
+    function fb(){var t=document.createElement("textarea");t.value=text;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();try{document.execCommand("copy");done()}catch(e){btn.textContent="Copy failed"}document.body.removeChild(t)}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fb)}else fb();
+  }
+
+  function ctx(){
+    return "You write YouTube metadata for a small AI film and music studio.\n"+
+      "Format: "+state.kind+". Tone: "+state.tone+".\nTopic: "+state.topic+"\n";
+  }
+  var SPEC={
+    titles:"\"titles\": an array of 6 distinct YouTube titles, each under 70 characters, varied angles (curiosity, mood, genre, hook). No clickbait lies.",
+    description:"\"description\": a string with a 2 to 3 sentence hook, a blank line, a short about section, a blank line, then a credits placeholder line like \"Made with AI at [Studio Name]\".",
+    hashtags:"\"hashtags\": an array of 10 hashtags, each starting with #, mixing broad and niche, no spaces inside a tag."
+  };
+
+  async function ask(keys){
+    var prompt=ctx()+"Return ONLY JSON with these keys:\n"+keys.map(function(k){return SPEC[k]}).join("\n");
+    return await sample.json(prompt,{cache:false});
+  }
+
+  function render(){
+    out.innerHTML="";
+    ["titles","description","hashtags"].forEach(function(k){
+      var c=document.createElement("section");c.className="panel card";c.id="c-"+k;
+      var h=document.createElement("h2");
+      var name=document.createElement("b");name.textContent={titles:"YouTube titles",description:"Description",hashtags:"Hashtags"}[k];name.style.fontWeight="600";
+      var acts=document.createElement("span");
+      var rg=document.createElement("button");rg.className="ghost";rg.type="button";rg.textContent="Regenerate";
+      rg.addEventListener("click",function(){regen(k)});
+      acts.appendChild(rg);
+      if(k!=="titles"){
+        var cp=document.createElement("button");cp.className="ghost";cp.type="button";cp.textContent="Copy";
+        cp.addEventListener("click",function(){copy(k==="description"?state.data.description:state.data.hashtags.join(" "),cp)});
+        acts.appendChild(cp);
+      }
+      h.appendChild(name);h.appendChild(acts);c.appendChild(h);
+      var body=document.createElement("div");body.className="body";c.appendChild(body);
+      out.appendChild(c);fill(k);
+    });
+  }
+
+  function fill(k){
+    var body=document.querySelector("#c-"+k+" .body");body.innerHTML="";
+    var d=state.data[k];
+    if(k==="titles"){
+      d.forEach(function(t){
+        var r=document.createElement("div");r.className="item";
+        var s=document.createElement("span");s.textContent=t;
+        var b=document.createElement("button");b.className="ghost";b.type="button";b.textContent="Copy";
+        b.addEventListener("click",function(){copy(t,b)});
+        r.appendChild(s);r.appendChild(b);body.appendChild(r);
+      });
+    }else if(k==="description"){
+      var p=document.createElement("p");p.className="desc";p.textContent=d;body.appendChild(p);
+    }else{
+      var w=document.createElement("div");w.className="tags";
+      d.forEach(function(t){var s=document.createElement("span");s.className="tag";s.textContent=t;w.appendChild(s)});
+      body.appendChild(w);
+    }
+  }
+
+  function skeleton(host){
+    host.innerHTML="";
+    for(var i=0;i<3;i++){var s=document.createElement("div");s.className="sk";s.style.width=(95-i*18)+"%";host.appendChild(s)}
+  }
+
+  function failure(msg,retry){
+    var d=document.createElement("div");d.className="panel err";
+    var p=document.createElement("p");p.textContent=msg;
+    var b=document.createElement("button");b.className="ghost";b.type="button";b.textContent="Try again";
+    b.addEventListener("click",retry);
+    d.appendChild(p);d.appendChild(b);return d;
+  }
+
+  function norm(d){
+    if(!d||!Array.isArray(d.titles)||typeof d.description!=="string"||!Array.isArray(d.hashtags))throw new Error("bad shape");
+    d.hashtags=d.hashtags.map(function(t){t=String(t).replace(/\s+/g,"");return t.charAt(0)==="#"?t:"#"+t});
+    return d;
+  }
+
+  async function generate(){
+    var t=topic.value.trim();
+    if(!t){topic.focus();topic.placeholder="Add a topic first";return}
+    if(!sample){notice();return}
+    state={topic:t,kind:kind,tone:tone.value,data:null};
+    go.disabled=true;go.textContent="Generating…";
+    out.innerHTML="";
+    ["Titles","Description","Hashtags"].forEach(function(n){
+      var c=document.createElement("section");c.className="panel card";
+      var h=document.createElement("h2");h.textContent=n;c.appendChild(h);
+      var b=document.createElement("div");skeleton(b);c.appendChild(b);out.appendChild(c);
+    });
+    try{
+      state.data=norm(await ask(["titles","description","hashtags"]));
+      render();
+    }catch(e){
+      out.innerHTML="";
+      var msg=e&&e.code==="not_granted"?"Permission was declined, so nothing can be generated.":
+              e&&e.code==="rate_limited"?"Too many requests. Wait a moment and try again.":
+              "Something went wrong while generating. Check the topic and try again.";
+      out.appendChild(failure(msg,generate));
+    }finally{go.disabled=false;go.textContent="Generate"}
+  }
+
+  async function regen(k){
+    var body=document.querySelector("#c-"+k+" .body");skeleton(body);
+    try{
+      var r=await ask([k]);
+      var tmp=norm(Object.assign({titles:[],description:"",hashtags:[]},r));
+      state.data[k]=tmp[k];
+      fill(k);
+    }catch(e){
+      body.innerHTML="";
+      body.appendChild(failure("Couldn’t regenerate this block.",function(){regen(k)}));
+    }
+  }
+
+  go.addEventListener("click",generate);
+  topic.addEventListener("keydown",function(e){if((e.metaKey||e.ctrlKey)&&e.key==="Enter")generate()});
+})();
+</script>
+</body>
+</html>
