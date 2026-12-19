@@ -1,26 +1,57 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+}
+
+@theme {
+  /* Colors */
+  --color-canvas: #08090a;
+  --color-frame: #101112;
+  --color-panel: #0f1011;
+  --color-soft-wash: rgba(255, 255, 255, 0.05);
+  --color-heading: #f7f8f8;
+  --color-body: #d0d6e0;
+  --color-muted: #8a8f98;
+  --color-faint: #62666d;
+  --color-button: #e5e5e6;
+  --color-button-hover: #ffffff;
+  --color-panel-edge: rgba(255, 255, 255, 0.12);
+  --color-shell-edge: rgba(255, 255, 255, 0.08);
+  --color-rule: #23252a;
+
+  /* Compatibility aliases */
+  --color-background: #08090a;
+  --color-foreground: #f7f8f8;
+
+  /* Typography */
+  --font-weight-normal: 400;
+  --font-weight-medium: 510;
+
+  /* Geometry */
+  --radius-pill: 9999px;
+  --radius-panel: 12px;
+  --radius-input: 8px;
+
+  /* Elevation */
+  --shadow-lift: 0px 2px 32px 0px rgba(0, 0, 0, 0.25);
+
+  /* Motion */
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: ease-out;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans--font-feature-settings: "cv01", "ss03";
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-body);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv01", "ss03";
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }
